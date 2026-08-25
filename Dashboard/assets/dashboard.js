@@ -61,14 +61,22 @@
     return id;
   }
 
+  function normalizeState(raw) {
+    const next = raw && typeof raw === "object" ? raw : clone(seed);
+    next.settings = next.settings && typeof next.settings === "object" ? next.settings : clone(seed.settings);
+    next.settings.navOrder = logic.normalizeNavOrder(next.settings.navOrder, logic.DEFAULT_NAV_ORDER);
+    next.settings.homeView = logic.normalizeHomeView(next.settings.homeView, next.settings.navOrder);
+    return next;
+  }
+
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
-      if (saved && saved.schemaVersion === seed.schemaVersion) return saved;
+      if (saved && saved.schemaVersion === seed.schemaVersion) return normalizeState(saved);
     } catch (_error) {
       // A local file may not receive storage permission. The prototype still works in memory.
     }
-    return clone(seed);
+    return normalizeState(clone(seed));
   }
 
   let state = loadState();
@@ -177,6 +185,65 @@
     websites: ["Websites", "Preview review, revision history and production publishing"]
   };
 
+  function navLayoutIsCustom() {
+    const order = state.settings.navOrder.join(",");
+    const defaults = logic.DEFAULT_NAV_ORDER.join(",");
+    return order !== defaults || state.settings.homeView !== "dashboard";
+  }
+
+  function renderNav() {
+    const list = byId("navList");
+    if (!list) return;
+    state.settings.navOrder = logic.normalizeNavOrder(state.settings.navOrder, logic.DEFAULT_NAV_ORDER);
+    state.settings.homeView = logic.normalizeHomeView(state.settings.homeView, state.settings.navOrder);
+    state.settings.navOrder.forEach((viewName) => {
+      const item = list.querySelector(`[data-nav-item="${cssEscape(viewName)}"]`);
+      if (item) list.appendChild(item);
+    });
+    document.querySelectorAll(".nav-pin").forEach((pin) => {
+      const isHome = pin.dataset.homeView === state.settings.homeView;
+      pin.setAttribute("aria-pressed", isHome ? "true" : "false");
+      pin.title = isHome ? "Home dashboard" : "Open this first";
+    });
+    const reset = byId("navReset");
+    if (reset) reset.hidden = !navLayoutIsCustom();
+  }
+
+  function setHomeView(viewName) {
+    if (!titles[viewName]) return;
+    state.settings.homeView = viewName;
+    persistState();
+    renderNav();
+    toast(`${titles[viewName][0]} opens first.`);
+  }
+
+  function resetNavLayout() {
+    state.settings.navOrder = logic.DEFAULT_NAV_ORDER.slice();
+    state.settings.homeView = "dashboard";
+    persistState();
+    renderNav();
+    toast("Dashboard order restored.");
+  }
+
+  function moveNavBy(viewName, offset) {
+    const fromIndex = state.settings.navOrder.indexOf(viewName);
+    if (fromIndex < 0) return;
+    const nextOrder = logic.moveNavItem(state.settings.navOrder, fromIndex, fromIndex + offset);
+    if (nextOrder.join(",") === state.settings.navOrder.join(",")) return;
+    state.settings.navOrder = nextOrder;
+    persistState();
+    renderNav();
+  }
+
+  function dropTargetIndex(clientY) {
+    const items = [...document.querySelectorAll("#navList .nav-item")];
+    for (let index = 0; index < items.length; index += 1) {
+      const rect = items[index].getBoundingClientRect();
+      if (clientY < rect.top + rect.height / 2) return index;
+    }
+    return items.length - 1;
+  }
+
   function go(viewName) {
     if (!titles[viewName]) return;
     document.querySelectorAll("#nav button[data-view]").forEach((button) => {
@@ -184,6 +251,9 @@
       button.classList.toggle("on", active);
       if (active) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
+    });
+    document.querySelectorAll("#navList .nav-item").forEach((item) => {
+      item.classList.toggle("on", item.dataset.navItem === viewName);
     });
     document.querySelectorAll(".view").forEach((view) => view.classList.toggle("on", view.id === `view-${viewName}`));
     byId("pageTitle").textContent = titles[viewName][0];
@@ -1228,6 +1298,7 @@
   }
 
   function renderAll() {
+    renderNav();
     renderBadges();
     renderDashboard();
     renderProjects();
@@ -1237,7 +1308,76 @@
     renderPipeline();
   }
 
-  document.querySelectorAll("#nav button[data-view]").forEach((button) => button.addEventListener("click", () => go(button.dataset.view)));
+  let navDragFrom = null;
+  let suppressNavClick = false;
+  const navList = byId("navList");
+
+  navList.addEventListener("click", (event) => {
+    if (suppressNavClick) {
+      event.preventDefault();
+      suppressNavClick = false;
+      return;
+    }
+    const pin = event.target.closest("[data-action='set-home']");
+    if (pin) return;
+    const button = event.target.closest("button[data-view]");
+    if (button) go(button.dataset.view);
+  });
+
+  navList.addEventListener("dragstart", (event) => {
+    const item = event.target.closest("[data-nav-item]");
+    if (!item || event.target.closest(".nav-pin")) {
+      event.preventDefault();
+      return;
+    }
+    navDragFrom = item.dataset.navItem;
+    item.classList.add("dragging");
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", navDragFrom);
+  });
+
+  navList.addEventListener("dragend", (event) => {
+    const item = event.target.closest("[data-nav-item]");
+    if (item) item.classList.remove("dragging");
+    document.querySelectorAll("#navList .nav-item").forEach((node) => node.classList.remove("drag-over"));
+    if (navDragFrom) suppressNavClick = true;
+    navDragFrom = null;
+  });
+
+  navList.addEventListener("dragover", (event) => {
+    if (!navDragFrom) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    const overItem = event.target.closest("[data-nav-item]");
+    document.querySelectorAll("#navList .nav-item").forEach((node) => {
+      node.classList.toggle("drag-over", Boolean(overItem) && node === overItem && node.dataset.navItem !== navDragFrom);
+    });
+  });
+
+  navList.addEventListener("drop", (event) => {
+    event.preventDefault();
+    const fromId = navDragFrom || event.dataTransfer.getData("text/plain");
+    document.querySelectorAll("#navList .nav-item").forEach((node) => node.classList.remove("drag-over", "dragging"));
+    if (!fromId) return;
+    const fromIndex = state.settings.navOrder.indexOf(fromId);
+    const toIndex = dropTargetIndex(event.clientY);
+    const nextOrder = logic.moveNavItem(state.settings.navOrder, fromIndex, toIndex);
+    navDragFrom = null;
+    if (nextOrder.join(",") === state.settings.navOrder.join(",")) return;
+    state.settings.navOrder = nextOrder;
+    persistState();
+    renderNav();
+  });
+
+  navList.addEventListener("keydown", (event) => {
+    if (!event.altKey || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+    const item = event.target.closest("[data-nav-item]");
+    if (!item) return;
+    event.preventDefault();
+    moveNavBy(item.dataset.navItem, event.key === "ArrowUp" ? -1 : 1);
+    const moved = navList.querySelector(`[data-nav-item="${cssEscape(item.dataset.navItem)}"] button[data-view]`);
+    if (moved) moved.focus();
+  });
   byId("projectSearch").addEventListener("input", renderProjects);
   byId("drawerTabs").addEventListener("click", (event) => {
     const button = event.target.closest("[data-tab]");
@@ -1259,6 +1399,8 @@
       const action = actionElement.dataset.action;
       if (action === "new-project") openProjectModal();
       if (action === "go-projects") go("projects");
+      if (action === "set-home") setHomeView(actionElement.dataset.homeView);
+      if (action === "reset-nav") resetNavLayout();
       if (action === "new-agent") openAgentModal();
       if (action === "close-drawer") closeAgentDrawer();
       if (action === "save-agent") saveAgentDrawer();
@@ -1379,5 +1521,5 @@
   renderAll();
   populateProjectSelects();
   const initialHash = location.hash.slice(1);
-  go(titles[initialHash] ? initialHash : "dashboard");
+  go(titles[initialHash] ? initialHash : state.settings.homeView);
 })();

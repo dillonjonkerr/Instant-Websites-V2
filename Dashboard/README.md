@@ -21,7 +21,7 @@ Dashboard/
 
 ## What works locally
 
-- Dashboard navigation and dynamic counts
+- Dashboard navigation, drag-to-swap sidebar order, pin-as-home and dynamic counts
 - Three protected daily production slots and automatic future date/slot assignment
 - Drafts kept outside production WIP until intake is ready
 - Projects with priority, due date, readiness, blockers and template version

@@ -1,5 +1,12 @@
 # Changelog
 
+## Dashboard layout - August 25, 2026
+
+- Added drag-to-swap reordering of the six main Agent HQ dashboards in the sidebar.
+- Added a star pin so any dashboard can open first on load.
+- Added keyboard Alt+Up/Alt+Down reordering and a Reset layout control.
+- Persisted dashboard order and home view with the existing local prototype state.
+
 ## Debug revision - August 25, 2026
 
 - Rebuilt Agent HQ as a valid, maintainable HTML/CSS/JavaScript prototype.

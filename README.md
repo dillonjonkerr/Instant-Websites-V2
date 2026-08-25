@@ -25,6 +25,17 @@ http://localhost:8080/Dashboard/pp-agent-hq.html
 
 The page can also be opened directly, but a local server matches how it will behave on GitHub/Vercel.
 
+## Swap the main dashboards
+
+The left sidebar is the dashboard switcher:
+
+1. **Drag a row** (the dotted grip, or the row itself) to swap the order of Dashboard, Production, Templates, Agents, Pipeline and Websites.
+2. **Pin a star** on any row to make that view the home dashboard. It opens first the next time you load Agent HQ.
+3. **Alt+↑ / Alt+↓** while a sidebar item is focused moves that dashboard without a mouse.
+4. **Reset layout** appears after you change the order or home pin; it restores the original list and the ops Dashboard as home.
+
+The layout is stored in the same versioned browser persistence as projects and agent contracts.
+
 ## Run the no-dependency check
 
 With Node.js installed:

@@ -17,32 +17,64 @@
         <span class="logo-name">Paint &amp; Profits<small>Agent HQ</small></span>
       </div>
 
-      <nav class="nav" id="nav">
-        <span class="nav-label">Operate</span>
-        <button type="button" data-view="dashboard" class="on" aria-current="page">
-          <span class="nav-icon" aria-hidden="true">▦</span>Dashboard
-        </button>
-        <button type="button" data-view="projects">
-          <span class="nav-icon" aria-hidden="true">◫</span>Production
-          <span class="n-badge" id="projectBadge">0</span>
-        </button>
-        <button type="button" data-view="templates">
-          <span class="nav-icon" aria-hidden="true">◇</span>Templates
-          <span class="n-badge" id="templateBadge">0</span>
-        </button>
-        <button type="button" data-view="agents">
-          <span class="nav-icon" aria-hidden="true">◎</span>Agents
-          <span class="n-badge" id="agentBadge">0</span>
-        </button>
-        <button type="button" data-view="pipeline">
-          <span class="nav-icon" aria-hidden="true">⌁</span>Pipeline
-        </button>
-
-        <span class="nav-label">Deliver</span>
-        <button type="button" data-view="websites">
-          <span class="nav-icon" aria-hidden="true">◉</span>Websites
-          <span class="n-badge" id="siteBadge">0</span>
-        </button>
+      <nav class="nav" id="nav" aria-label="Dashboards">
+        <span class="nav-label">Dashboards</span>
+        <p class="nav-hint" id="navHint">Drag to swap · pin as home · Alt+↑/↓</p>
+        <div class="nav-list" id="navList">
+          <div class="nav-item" data-nav-item="dashboard" draggable="true">
+            <span class="nav-grip" aria-hidden="true" title="Drag to reorder"></span>
+            <button type="button" data-view="dashboard" class="on" aria-current="page">
+              <span class="nav-icon" aria-hidden="true">▦</span>
+              <span class="nav-text">Dashboard</span>
+            </button>
+            <button type="button" class="nav-pin" data-action="set-home" data-home-view="dashboard" aria-pressed="true" title="Open this first" aria-label="Set Dashboard as home"></button>
+          </div>
+          <div class="nav-item" data-nav-item="projects" draggable="true">
+            <span class="nav-grip" aria-hidden="true" title="Drag to reorder"></span>
+            <button type="button" data-view="projects">
+              <span class="nav-icon" aria-hidden="true">◫</span>
+              <span class="nav-text">Production</span>
+              <span class="n-badge" id="projectBadge">0</span>
+            </button>
+            <button type="button" class="nav-pin" data-action="set-home" data-home-view="projects" aria-pressed="false" title="Open this first" aria-label="Set Production as home"></button>
+          </div>
+          <div class="nav-item" data-nav-item="templates" draggable="true">
+            <span class="nav-grip" aria-hidden="true" title="Drag to reorder"></span>
+            <button type="button" data-view="templates">
+              <span class="nav-icon" aria-hidden="true">◇</span>
+              <span class="nav-text">Templates</span>
+              <span class="n-badge" id="templateBadge">0</span>
+            </button>
+            <button type="button" class="nav-pin" data-action="set-home" data-home-view="templates" aria-pressed="false" title="Open this first" aria-label="Set Templates as home"></button>
+          </div>
+          <div class="nav-item" data-nav-item="agents" draggable="true">
+            <span class="nav-grip" aria-hidden="true" title="Drag to reorder"></span>
+            <button type="button" data-view="agents">
+              <span class="nav-icon" aria-hidden="true">◎</span>
+              <span class="nav-text">Agents</span>
+              <span class="n-badge" id="agentBadge">0</span>
+            </button>
+            <button type="button" class="nav-pin" data-action="set-home" data-home-view="agents" aria-pressed="false" title="Open this first" aria-label="Set Agents as home"></button>
+          </div>
+          <div class="nav-item" data-nav-item="pipeline" draggable="true">
+            <span class="nav-grip" aria-hidden="true" title="Drag to reorder"></span>
+            <button type="button" data-view="pipeline">
+              <span class="nav-icon" aria-hidden="true">⌁</span>
+              <span class="nav-text">Pipeline</span>
+            </button>
+            <button type="button" class="nav-pin" data-action="set-home" data-home-view="pipeline" aria-pressed="false" title="Open this first" aria-label="Set Pipeline as home"></button>
+          </div>
+          <div class="nav-item" data-nav-item="websites" draggable="true">
+            <span class="nav-grip" aria-hidden="true" title="Drag to reorder"></span>
+            <button type="button" data-view="websites">
+              <span class="nav-icon" aria-hidden="true">◉</span>
+              <span class="nav-text">Websites</span>
+              <span class="n-badge" id="siteBadge">0</span>
+            </button>
+            <button type="button" class="nav-pin" data-action="set-home" data-home-view="websites" aria-pressed="false" title="Open this first" aria-label="Set Websites as home"></button>
+          </div>
+        </div>
+        <button type="button" class="nav-reset" id="navReset" data-action="reset-nav" hidden>Reset layout</button>
       </nav>
 
       <div class="side-foot">

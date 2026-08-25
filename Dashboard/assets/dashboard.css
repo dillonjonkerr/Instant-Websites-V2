@@ -200,7 +200,7 @@ h3 {
 }
 
 .nav-label {
-  padding: 14px 10px 6px;
+  padding: 14px 10px 4px;
   color: var(--ink-3);
   font-size: 10px;
   font-weight: 600;
@@ -208,12 +208,62 @@ h3 {
   text-transform: uppercase;
 }
 
-.nav button {
+.nav-hint {
+  margin: 0 10px 8px;
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.nav-list {
   display: flex;
-  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--radius-sm);
+  user-select: none;
+}
+
+.nav-item.dragging {
+  opacity: 0.42;
+}
+
+.nav-item.drag-over {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-soft);
+}
+
+.nav-grip {
+  width: 14px;
+  height: 28px;
+  flex: none;
+  cursor: grab;
+  background:
+    radial-gradient(circle, var(--ink-3) 1.15px, transparent 1.25px) 4px 7px / 6px 6px repeat;
+  opacity: 0.55;
+}
+
+.nav-item:hover .nav-grip,
+.nav-item.dragging .nav-grip {
+  opacity: 1;
+}
+
+.nav-item:active .nav-grip {
+  cursor: grabbing;
+}
+
+.nav button[data-view] {
+  display: flex;
+  min-width: 0;
+  flex: 1;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 8px 8px 8px 6px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -221,14 +271,21 @@ h3 {
   text-align: left;
 }
 
-.nav button:hover {
+.nav button[data-view]:hover {
   background: var(--card-2);
   color: var(--ink);
 }
 
-.nav button.on {
+.nav button[data-view].on {
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+.nav-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .nav-icon {
@@ -238,6 +295,59 @@ h3 {
   flex: none;
   place-items: center;
   font-size: 16px;
+}
+
+.nav-pin {
+  display: grid;
+  width: 26px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-3);
+  opacity: 0;
+}
+
+.nav-pin::before {
+  content: "★";
+  font-size: 12px;
+  line-height: 1;
+}
+
+.nav-item:hover .nav-pin,
+.nav-item:focus-within .nav-pin,
+.nav-pin[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.nav-pin:hover,
+.nav-pin:focus-visible {
+  background: var(--card-2);
+  color: var(--ink);
+}
+
+.nav-pin[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.nav-reset {
+  margin: 8px 8px 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 11px;
+  text-align: left;
+}
+
+.nav-reset:hover,
+.nav-reset:focus-visible {
+  background: var(--card-2);
+  color: var(--ink);
 }
 
 .n-badge {

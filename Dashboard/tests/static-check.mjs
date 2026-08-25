@@ -66,6 +66,14 @@ if (logic) {
   const next = logic.nextProductionSlot(schedulingFixture, '2026-08-25', 3);
   check(next.date === '2026-08-26' && next.slot === 2 && next.today === false, 'Dated overflow scheduling failed its fixture.');
 
+  const swapped = logic.moveNavItem(['dashboard', 'projects', 'websites'], 0, 2);
+  check(swapped.join(',') === 'projects,websites,dashboard', 'Sidebar dashboards must swap by moving an item to a new index.');
+  check(logic.moveNavItem(['dashboard', 'projects'], 9, 0).join(',') === 'dashboard,projects', 'Invalid dashboard moves must leave the order unchanged.');
+  const normalizedNav = logic.normalizeNavOrder(['websites', 'bogus', 'dashboard', 'websites'], logic.DEFAULT_NAV_ORDER);
+  check(normalizedNav[0] === 'websites' && normalizedNav.includes('pipeline') && normalizedNav.length === logic.DEFAULT_NAV_ORDER.length, 'Unknown or duplicate dashboard ids must be repaired.');
+  check(logic.normalizeHomeView('nope', logic.DEFAULT_NAV_ORDER) === 'dashboard', 'An unknown home dashboard must fall back to the first valid view.');
+  check(logic.normalizeHomeView('agents', logic.DEFAULT_NAV_ORDER) === 'agents', 'A valid pinned home dashboard must be preserved.');
+
   const template = { name: 'Fixture', buildReady: false, readinessReason: 'Generator missing.', supportedModes: ['mockup'] };
   const project = {
     mode: 'mockup', phone: '', email: '', license: '', logoPath: '', photoPath: '', photoPermission: false,
@@ -82,6 +90,12 @@ if (logic) {
 if (state) {
   check(state.schemaVersion === 3, 'Unexpected seed schema version.');
   check(state.settings.dailyTarget === 3, 'Daily production target must remain three websites.');
+  check(Array.isArray(state.settings.navOrder) && state.settings.navOrder.join(',') === 'dashboard,projects,templates,agents,pipeline,websites', 'Default dashboard order is missing.');
+  check(state.settings.homeView === 'dashboard', 'Default home dashboard must be the ops Dashboard view.');
+  check(html.includes('id="navList"') && html.includes('data-action="set-home"') && html.includes('data-action="reset-nav"'), 'Dashboard swap controls are missing from the sidebar.');
+  const navItems = [...html.matchAll(/data-nav-item="([^"]+)"/g)].map((match) => match[1]);
+  unique(navItems, 'Sidebar dashboard ids');
+  check(navItems.join(',') === state.settings.navOrder.join(','), 'Sidebar markup order must match the default dashboard order.');
   check(Array.isArray(state.stages) && state.stages.length === 9, 'Canonical workflow must have nine gates.');
   check(state.stages[6] === 'Preview' && state.stages[7] === 'Approval' && state.stages[8] === 'Production', 'Preview must precede Approval, which must precede Production.');
 
