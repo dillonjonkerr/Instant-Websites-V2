@@ -25,6 +25,27 @@ http://localhost:8080/Dashboard/pp-agent-hq.html
 
 The page can also be opened directly, but a local server matches how it will behave on GitHub/Vercel.
 
+## Deploy on Vercel
+
+This repo is a static site. `vercel.json` at the repo root configures short links and serves the full package.
+
+From the repo root:
+
+```bash
+npx vercel deploy --prod
+```
+
+Or import `dillonjonkerr/Instant-Websites-V2` in the [Vercel dashboard](https://vercel.com/new) and deploy with no build command.
+
+Live entry points:
+
+| URL | Page |
+|---|---|
+| `/` | Hub page with links to every preview |
+| `/dashboard` | Agent HQ dashboard |
+| `/wireframes` | Wireframe viewer |
+| `/presentation` | TPG redesign presentation |
+
 ## Run the no-dependency check
 
 With Node.js installed:
