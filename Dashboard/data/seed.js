@@ -9,7 +9,9 @@
       currency: "USD",
       storageKey: "paint-profits-agent-hq-v3",
       prototype: true,
-      currentDate: "2026-08-25"
+      currentDate: "2026-08-25",
+      navOrder: ["dashboard", "projects", "templates", "agents", "pipeline", "websites"],
+      homeView: "dashboard"
     },
     stages: [
       "Intake",

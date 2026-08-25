@@ -57,10 +57,54 @@
     return (project.blockers || []).find((blocker) => blocker.severity === "critical" && Number(blocker.gate) <= 7) || null;
   }
 
+  const DEFAULT_NAV_ORDER = Object.freeze([
+    "dashboard",
+    "projects",
+    "templates",
+    "agents",
+    "pipeline",
+    "websites"
+  ]);
+
+  function normalizeNavOrder(order, allowed) {
+    const allowedList = Array.isArray(allowed) && allowed.length ? allowed.slice() : DEFAULT_NAV_ORDER.slice();
+    const allowedSet = new Set(allowedList);
+    const next = [];
+    const seen = new Set();
+    for (const id of Array.isArray(order) ? order : []) {
+      if (!allowedSet.has(id) || seen.has(id)) continue;
+      next.push(id);
+      seen.add(id);
+    }
+    for (const id of allowedList) {
+      if (seen.has(id)) continue;
+      next.push(id);
+    }
+    return next;
+  }
+
+  function moveNavItem(order, fromIndex, toIndex) {
+    const next = Array.isArray(order) ? order.slice() : DEFAULT_NAV_ORDER.slice();
+    if (!Number.isInteger(fromIndex) || !Number.isInteger(toIndex)) return next;
+    if (fromIndex < 0 || fromIndex >= next.length || toIndex < 0 || toIndex >= next.length) return next;
+    const [item] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, item);
+    return next;
+  }
+
+  function normalizeHomeView(homeView, order) {
+    const list = Array.isArray(order) && order.length ? order : DEFAULT_NAV_ORDER.slice();
+    return list.includes(homeView) ? homeView : list[0];
+  }
+
   global.HQ_LOGIC = Object.freeze({
+    DEFAULT_NAV_ORDER,
     addDays,
     approvalBlocker,
     deriveProjectBlockers,
-    nextProductionSlot
+    moveNavItem,
+    nextProductionSlot,
+    normalizeHomeView,
+    normalizeNavOrder
   });
 })(window);
