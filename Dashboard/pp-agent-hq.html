@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Paint & Profits contractor website production control plane">
+  <title>Paint & Profits - Agent HQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="assets/dashboard.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="side" aria-label="Primary navigation">
+      <div class="logo">
+        <span class="logo-mark"><img src="../P%26P%20BRANDING/BRANDMARK%20TRANSPARENT%20BG.png" alt=""></span>
+        <span class="logo-name">Paint &amp; Profits<small>Agent HQ</small></span>
+      </div>
+
+      <nav class="nav" id="nav">
+        <span class="nav-label">Operate</span>
+        <button type="button" data-view="dashboard" class="on" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">▦</span>Dashboard
+        </button>
+        <button type="button" data-view="projects">
+          <span class="nav-icon" aria-hidden="true">◫</span>Production
+          <span class="n-badge" id="projectBadge">0</span>
+        </button>
+        <button type="button" data-view="templates">
+          <span class="nav-icon" aria-hidden="true">◇</span>Templates
+          <span class="n-badge" id="templateBadge">0</span>
+        </button>
+        <button type="button" data-view="agents">
+          <span class="nav-icon" aria-hidden="true">◎</span>Agents
+          <span class="n-badge" id="agentBadge">0</span>
+        </button>
+        <button type="button" data-view="pipeline">
+          <span class="nav-icon" aria-hidden="true">⌁</span>Pipeline
+        </button>
+
+        <span class="nav-label">Deliver</span>
+        <button type="button" data-view="websites">
+          <span class="nav-icon" aria-hidden="true">◉</span>Websites
+          <span class="n-badge" id="siteBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="side-foot">
+        <span class="avatar" aria-hidden="true">DJ</span>
+        <span><b>Dillon</b><small>Owner - Admin</small></span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageCrumb">Daily capacity, blockers, cost and quality</p>
+        </div>
+        <div class="top-actions">
+          <span class="env-badge" title="This ZIP is a functional local prototype; agents are not connected to a backend yet.">
+            <span class="status-dot warn"></span>Local prototype
+          </span>
+          <button type="button" class="btn primary" data-action="new-project">+ New project</button>
+        </div>
+      </header>
+
+      <section class="view on" id="view-dashboard" aria-labelledby="pageTitle">
+        <div class="tiles" id="dashboardTiles"></div>
+
+        <div class="dash-grid">
+          <section class="card">
+            <div class="card-h">
+              <div><h2>Today's production plan</h2><p>Three protected production slots; overflow receives the next dated slot automatically.</p></div>
+              <button type="button" class="btn ghost sm" data-action="go-projects">Open production</button>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Slot</th><th>Project</th><th>Template</th><th>Current gate</th><th>Readiness</th><th>Due</th></tr></thead>
+                <tbody id="todayTbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><div><h2>Stage load</h2><p>Work in progress against each agent's safe capacity.</p></div></div>
+            <div class="stage-load" id="stageLoad"></div>
+          </section>
+        </div>
+
+        <div class="dash-grid lower">
+          <section class="card">
+            <div class="card-h"><div><h2>Blockers needing a person</h2><p>Agents stop at a gate instead of guessing contractor facts.</p></div></div>
+            <div id="blockerList" class="list-pad"></div>
+          </section>
+          <section class="card">
+            <div class="card-h"><div><h2>Recent build cost</h2><p>Token and data-API spend per website.</p></div></div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Project</th><th class="num">Tokens</th><th class="num">Data</th><th class="num">Total</th><th>Status</th></tr></thead>
+                <tbody id="costTbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-projects" aria-labelledby="pageTitle">
+        <div class="section-h">
+          <div>
+            <h2>Production queue</h2>
+            <p>Priority, readiness, template version, blockers and handoff stage in one view.</p>
+          </div>
+          <div class="section-actions">
+            <label class="search"><span class="sr-only">Search projects</span><input id="projectSearch" type="search" placeholder="Search projects"></label>
+            <button type="button" class="btn primary" data-action="new-project">+ New project</button>
+          </div>
+        </div>
+        <div class="queue-summary" id="queueSummary"></div>
+        <div class="proj-grid" id="projectGrid"></div>
+      </section>
+
+      <section class="view" id="view-templates" aria-labelledby="pageTitle">
+        <div class="section-h">
+          <div>
+            <h2>Website templates</h2>
+            <p>Only production-ready, versioned templates can enter the Build stage.</p>
+          </div>
+        </div>
+        <div class="template-grid" id="templateGrid"></div>
+      </section>
+
+      <section class="view" id="view-agents" aria-labelledby="pageTitle">
+        <div class="section-h">
+          <div>
+            <h2>Agent roster</h2>
+            <p>Click an agent to inspect its required inputs, deliverables, gates, SOP, knowledge, connections and run history.</p>
+          </div>
+          <button type="button" class="btn" data-action="new-agent">+ New agent</button>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Agent</th><th>Website stage</th><th>Working on</th><th>Model / source</th><th>Capacity</th><th class="num">Spend</th><th>Status</th></tr></thead>
+              <tbody id="agentsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view canvas-view" id="view-pipeline" aria-labelledby="pageTitle">
+        <div class="pipeline-note">
+          <b>Canonical order:</b> intake -> harvest -> brand/photo gate -> SEO -> build -> QA -> preview deploy -> approval -> production publish.
+          Herald is a post-launch branch, not a dependency for producing the website.
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="dots" aria-hidden="true"></div>
+          <div class="world" id="world"><svg id="edgeSvg" aria-hidden="true"></svg></div>
+          <div class="canvas-toolbar">
+            <button type="button" class="btn sm" data-action="add-pipeline-agent">+ Add agent</button>
+            <button type="button" class="btn sm" data-action="add-pipeline-step">+ Add step</button>
+          </div>
+          <p class="canvas-hint">Drag background to pan - drag nodes to rearrange - click a node to inspect it - + inserts a step.</p>
+          <div class="zoomer">
+            <button type="button" data-action="zoom-out" aria-label="Zoom out">-</button>
+            <button type="button" data-action="zoom-fit" id="zoomLabel">Fit</button>
+            <button type="button" data-action="zoom-in" aria-label="Zoom in">+</button>
+          </div>
+          <div class="pop" id="canvasPop" role="dialog" aria-label="Pipeline action"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-websites" aria-labelledby="pageTitle">
+        <div class="section-h">
+          <div>
+            <h2>Preview and production websites</h2>
+            <p>A preview must exist before approval. Approval then authorizes production publishing and the real launch swap-list.</p>
+          </div>
+          <div class="status-key" aria-label="Website status key">
+            <span class="pill pending"><span class="status-dot"></span>Pending review</span>
+            <span class="pill rejected"><span class="status-dot"></span>Not approved</span>
+            <span class="pill approved"><span class="status-dot"></span>Approved</span>
+            <span class="pill live"><span class="status-dot"></span>Production</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Website</th><th>Client</th><th>Environment</th><th>Deployed</th><th class="num">Cost</th><th>Status</th><th class="actions-col">Review</th></tr></thead>
+              <tbody id="sitesTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="scrim" id="drawerScrim" data-action="close-drawer"></div>
+  <aside class="drawer" id="agentDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <header class="drawer-head">
+      <div class="drawer-title-row">
+        <span class="agent-avatar lg" id="drawerAvatar" aria-hidden="true"></span>
+        <div><h2 id="drawerTitle"></h2><p id="drawerRole"></p></div>
+        <button type="button" class="icon-btn" data-action="close-drawer" aria-label="Close agent details">x</button>
+      </div>
+      <div class="drawer-stats" id="drawerStats"></div>
+      <div class="tabs" id="drawerTabs" role="tablist">
+        <button type="button" role="tab" data-tab="contract" aria-selected="true" class="on">Contract</button>
+        <button type="button" role="tab" data-tab="sop" aria-selected="false">SOP</button>
+        <button type="button" role="tab" data-tab="knowledge" aria-selected="false">Knowledge</button>
+        <button type="button" role="tab" data-tab="scripts" aria-selected="false">Scripts</button>
+        <button type="button" role="tab" data-tab="connections" aria-selected="false">Connections</button>
+        <button type="button" role="tab" data-tab="runs" aria-selected="false">Runs</button>
+      </div>
+    </header>
+    <div class="drawer-body">
+      <section class="tabpane on" id="tab-contract" role="tabpanel"><div id="agentContract"></div></section>
+      <section class="tabpane" id="tab-sop" role="tabpanel">
+        <label for="agentSop">Standard operating procedure</label>
+        <textarea class="sop" id="agentSop" spellcheck="false"></textarea>
+        <p class="hint">Exact operating instructions. Project facts and credentials remain separate inputs.</p>
+      </section>
+      <section class="tabpane" id="tab-knowledge" role="tabpanel">
+        <div class="inline-note">This local prototype stores file names and metadata only. Production must upload the file bytes to protected storage.</div>
+        <button type="button" class="dropzone" data-action="choose-agent-file">Choose knowledge files</button>
+        <input class="sr-only" id="agentFileInput" type="file" multiple accept=".pdf,.md,.csv,.json,.txt">
+        <div id="agentFiles"></div>
+      </section>
+      <section class="tabpane" id="tab-scripts" role="tabpanel">
+        <div id="agentScripts"></div>
+        <button type="button" class="btn sm" data-action="add-script">+ Add script reference</button>
+      </section>
+      <section class="tabpane" id="tab-connections" role="tabpanel">
+        <div class="form-grid two">
+          <div class="field"><label for="agentModel">Model</label><select id="agentModel"></select></div>
+          <div class="field"><label for="agentSource">Primary data source</label><select id="agentSource"></select></div>
+          <div class="field"><label for="agentMaxConcurrent">Maximum parallel runs</label><input id="agentMaxConcurrent" type="number" min="1" max="10"></div>
+          <div class="field"><label for="agentVersion">Agent version</label><input id="agentVersion" type="text"></div>
+        </div>
+        <div class="inline-note good">Keys are never pasted into this dashboard. Connections store environment-variable names only.</div>
+        <div id="agentApis"></div>
+        <button type="button" class="btn sm" data-action="add-connection">+ Add connection reference</button>
+      </section>
+      <section class="tabpane" id="tab-runs" role="tabpanel"><div id="agentRuns"></div></section>
+    </div>
+    <footer class="drawer-foot">
+      <button type="button" class="btn ghost" data-action="close-drawer">Cancel</button>
+      <button type="button" class="btn primary" data-action="save-agent">Save changes</button>
+    </footer>
+  </aside>
+
+  <div class="modal" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle" aria-hidden="true">
+    <div class="modal-card project-modal-card">
+      <header class="modal-head">
+        <div><span class="eyebrow">NEW WEBSITE</span><h2 id="projectModalTitle">Start a project</h2><p>Begin with the essentials. Contractor and delivery details reveal in the next two steps.</p></div>
+        <button type="button" class="icon-btn" data-action="close-project-modal" aria-label="Close new project">x</button>
+      </header>
+      <div class="stepper" aria-label="New project progress">
+        <button type="button" data-project-step="1" class="on"><span>1</span>Basics</button>
+        <button type="button" data-project-step="2"><span>2</span>Business</button>
+        <button type="button" data-project-step="3"><span>3</span>Delivery</button>
+      </div>
+      <form id="projectForm" novalidate>
+        <section class="form-step on" data-step="1">
+          <div class="form-grid two">
+            <div class="field"><label for="projectName">Business name <b>*</b></label><input id="projectName" name="name" required autocomplete="organization"></div>
+            <div class="field"><label for="projectUrl">Current website URL</label><input id="projectUrl" name="url" type="url" placeholder="https://example.com" inputmode="url"></div>
+            <div class="field full"><label for="projectSourceBrief">Manual source brief</label><textarea id="projectSourceBrief" name="sourceBrief" placeholder="Required only when there is no current website: who the business is, what it does and where the facts came from."></textarea><small>Add a valid URL or a manual source brief.</small></div>
+            <div class="field"><label for="projectArea">Main service area <b>*</b></label><input id="projectArea" name="mainArea" required placeholder="Austin, TX"></div>
+            <div class="field"><label for="projectNiche">Contractor category <b>*</b></label><select id="projectNiche" name="niche" required></select></div>
+            <div class="field"><label for="projectTemplate">Website template <b>*</b></label><select id="projectTemplate" name="templateId" required></select></div>
+            <div class="field"><label for="projectMode">Delivery mode</label><select id="projectMode" name="mode"><option value="mockup">5-page sales mockup</option><option value="full">Full client website</option></select></div>
+          </div>
+          <div class="form-message" id="projectStep1Error" role="alert"></div>
+        </section>
+
+        <section class="form-step" data-step="2">
+          <div class="form-grid two">
+            <div class="field"><label for="projectPhone">Phone</label><input id="projectPhone" name="phone" type="tel" autocomplete="tel"></div>
+            <div class="field"><label for="projectEmail">Email</label><input id="projectEmail" name="email" type="email" autocomplete="email"></div>
+            <div class="field full"><label for="projectServices">Priority services</label><textarea id="projectServices" name="services" placeholder="Interior painting, exterior painting, cabinet painting"></textarea></div>
+            <div class="field full"><label for="projectAreas">Service cities</label><textarea id="projectAreas" name="serviceAreas" placeholder="Austin, Round Rock, Georgetown"></textarea></div>
+            <div class="field"><label for="projectLicense">License / registration</label><input id="projectLicense" name="license" placeholder="Number or Not required"></div>
+            <div class="field"><label for="projectWarranty">Warranty</label><input id="projectWarranty" name="warranty" placeholder="e.g. 5-year workmanship warranty"></div>
+            <div class="field"><label for="projectOffer">Approved offer</label><input id="projectOffer" name="offer" placeholder="Leave blank if none"></div>
+            <div class="field"><label for="projectYears">Years in business</label><input id="projectYears" name="years" type="number" min="0" max="200"></div>
+            <div class="field"><label for="projectGbp">Google Business Profile URL</label><input id="projectGbp" name="gbpUrl" type="url"></div>
+            <div class="field"><label for="projectReviews">Google reviews URL</label><input id="projectReviews" name="reviewsUrl" type="url"></div>
+          </div>
+        </section>
+
+        <section class="form-step" data-step="3">
+          <div class="form-grid two">
+            <div class="field"><label for="projectFormDestination">Lead destination</label><input id="projectFormDestination" name="formDestination" placeholder="GHL webhook or client email"></div>
+            <div class="field"><label for="projectApprovalContact">Approval contact</label><input id="projectApprovalContact" name="approvalContact" placeholder="Name / email"></div>
+            <div class="field"><label for="projectLogoPath">Logo folder or Drive link</label><input id="projectLogoPath" name="logoPath" placeholder="Folder path or shared link"></div>
+            <div class="field"><label for="projectPhotoPath">Photo folder or Drive link</label><input id="projectPhotoPath" name="photoPath" placeholder="Folder path or shared link"></div>
+            <div class="field"><label for="projectReference">Figma / reference URL</label><input id="projectReference" name="referenceUrl" type="url"></div>
+            <div class="field"><label for="projectDue">Internal due date</label><input id="projectDue" name="dueDate" type="date"></div>
+            <div class="field"><label for="projectPriority">Priority</label><select id="projectPriority" name="priority"><option>Normal</option><option>High</option><option>Rush</option></select></div>
+            <div class="field"><label for="projectNotes">Operator notes</label><textarea id="projectNotes" name="notes" placeholder="Manual facts override anything harvested"></textarea></div>
+          </div>
+          <label class="check-row"><input id="projectPermission" name="photoPermission" type="checkbox"> Client photo-use permission is confirmed</label>
+          <div class="inline-note">Missing non-essential details do not block Harvest. The project will stop at the relevant gate before Build rather than inventing them.</div>
+        </section>
+      </form>
+      <footer class="modal-foot">
+        <button type="button" class="btn ghost" data-action="project-back">Back</button>
+        <span class="modal-spacer"></span>
+        <button type="button" class="btn" data-action="save-project-draft">Save draft</button>
+        <button type="button" class="btn primary" data-action="project-next">Continue</button>
+        <button type="button" class="btn primary hidden" data-action="create-project">Add to production</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal" id="rejectModal" role="dialog" aria-modal="true" aria-labelledby="rejectTitle" aria-hidden="true">
+    <div class="modal-card compact">
+      <header class="modal-head"><div><h2 id="rejectTitle">Send back for revision</h2><p>The note is attached to Draftsman's next run and Inspector's verification list.</p></div></header>
+      <div class="field"><label for="rejectNote">What must be fixed <b>*</b></label><textarea id="rejectNote" rows="5" placeholder="Be specific: page, section, wrong fact, expected result."></textarea></div>
+      <div class="form-message" id="rejectError" role="alert"></div>
+      <footer class="modal-foot"><button type="button" class="btn ghost" data-action="close-reject">Cancel</button><span class="modal-spacer"></span><button type="button" class="btn bad" data-action="confirm-reject">Not approved</button></footer>
+    </div>
+  </div>
+
+  <div class="modal" id="templateModal" role="dialog" aria-modal="true" aria-labelledby="templateModalTitle" aria-hidden="true">
+    <div class="modal-card compact">
+      <header class="modal-head"><div><span class="eyebrow">TEMPLATE CONTRACT</span><h2 id="templateModalTitle"></h2><p id="templateModalDescription"></p></div><button type="button" class="icon-btn" data-action="close-template" aria-label="Close template details">x</button></header>
+      <div id="templateModalBody"></div>
+      <footer class="modal-foot"><button type="button" class="btn ghost" data-action="close-template">Close</button><span class="modal-spacer"></span><button type="button" class="btn primary" data-action="use-open-template">Use this template</button></footer>
+    </div>
+  </div>
+
+  <div class="modal" id="agentModal" role="dialog" aria-modal="true" aria-labelledby="agentModalTitle" aria-hidden="true">
+    <div class="modal-card compact">
+      <header class="modal-head"><div><h2 id="agentModalTitle">Create an agent</h2><p>New agents begin disabled until their contract and connection references are reviewed.</p></div></header>
+      <div class="form-grid two">
+        <div class="field"><label for="newAgentName">Name <b>*</b></label><input id="newAgentName"></div>
+        <div class="field"><label for="newAgentRole">Role <b>*</b></label><input id="newAgentRole"></div>
+        <div class="field"><label for="newAgentStage">Stage</label><select id="newAgentStage"></select></div>
+        <div class="field"><label for="newAgentModel">Model</label><select id="newAgentModel"></select></div>
+      </div>
+      <div class="form-message" id="agentModalError" role="alert"></div>
+      <footer class="modal-foot"><button type="button" class="btn ghost" data-action="close-agent-modal">Cancel</button><span class="modal-spacer"></span><button type="button" class="btn primary" data-action="create-agent">Create disabled agent</button></footer>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="data/seed.js" defer></script>
+  <script src="data/logic.js" defer></script>
+  <script src="assets/dashboard.js" defer></script>
+</body>
+</html>
