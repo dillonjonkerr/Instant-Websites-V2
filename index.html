@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Paint & Profits Instant Websites V2 — Agent HQ, wireframes, and presentation assets">
+  <title>Paint & Profits — Instant Websites V2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #166534;
+      --accent-soft: #dcfce7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Geist, system-ui, sans-serif;
+      background: radial-gradient(circle at top, #eef2ff 0%, var(--bg) 42%);
+      color: var(--ink);
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    header img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.1;
+    }
+    .lede {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 62ch;
+    }
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(17, 24, 39, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+    .card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+    .card a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .pill {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="P%26P%20BRANDING/BRANDMARK%20TRANSPARENT%20BG.png" alt="Paint & Profits">
+      <div>
+        <h1>Instant Websites V2</h1>
+      </div>
+    </header>
+    <p class="lede">Static preview hub for the Paint & Profits contractor website system: Agent HQ control plane, wireframes, and the TPG redesign presentation.</p>
+
+    <div class="grid">
+      <section class="card">
+        <span class="pill">Primary</span>
+        <h2>Agent HQ Dashboard</h2>
+        <p>Production control plane with projects, agents, pipeline, templates and website approval flow.</p>
+        <a href="Dashboard/pp-agent-hq.html">Open dashboard ↗</a>
+      </section>
+
+      <section class="card">
+        <span class="pill">Design</span>
+        <h2>Wireframe Viewer</h2>
+        <p>Interactive locked homepage and full-site wireframe spec for contractor website builds.</p>
+        <a href="WireFrames/wireframe-viewer.html">Open wireframes ↗</a>
+      </section>
+
+      <section class="card">
+        <span class="pill">Sales</span>
+        <h2>TPG Redesign Presentation</h2>
+        <p>Prospect-facing redesign deck for the TPG Paints website pitch.</p>
+        <a href="Presentation/TPG-Website-Redesign.html">Open presentation ↗</a>
+      </section>
+    </div>
+
+    <footer>
+      Short links: <code>/dashboard</code>, <code>/wireframes</code>, <code>/presentation</code>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "name": "instant-websites-v2",
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/dashboard", "destination": "/Dashboard/pp-agent-hq.html" },
+    { "source": "/agent-hq", "destination": "/Dashboard/pp-agent-hq.html" },
+    { "source": "/wireframes", "destination": "/WireFrames/wireframe-viewer.html" },
+    { "source": "/presentation", "destination": "/Presentation/TPG-Website-Redesign.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
